@@ -3,7 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Venta El Nogal · Paramento</title>
+<title>Ficha · Paramento</title>
+<meta name="description" content="Inmueble de Paramento Real Estate Advisory, Bogotá.">
+<meta property="og:title" content="Ficha · Paramento">
+<meta property="og:description" content="Inmueble de Paramento Real Estate Advisory, Bogotá.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@300;400&family=Jost:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap">
 <style>
@@ -117,14 +120,14 @@ const ESPACIOS=[];
 let rows=[],fotos=[],caps=[],i=0;
 
 function render(){
-  const code=(location.search.slice(1).split("&")[0]||location.hash.slice(1)||"").toUpperCase();
+  const code=(window.FICHA_CODIGO||location.search.slice(1).split("&")[0]||location.hash.slice(1)||"").toUpperCase();
   const r=rows.find(x=>x.codigo===code)||rows[0];
   if(!r){$("#app").innerHTML='<p class="vacio">No encontramos ese inmueble.</p>';return}
   r.caracteristicas=r.caracteristicas||[];r.fotos=r.fotos||[];r.notas=r.notas||[];
   if(!r.descripcion){const p=[`${r.tipo} de ${r.m2} m² en ${r.barrio}`,r.habitaciones&&`${r.habitaciones} alcobas`,r.banos&&`${r.banos} baños`,r.parqueaderos&&`${r.parqueaderos} parqueaderos`].filter(Boolean);r.descripcion=p.join(", ")+"."+(r.especial?"\n\n"+r.especial+".":"")}
   const venta=r.operacion==="Venta";
   const precio=(venta?r.precio_venta_millones:r.canon_mensual_millones)*1e6;
-  document.title=`${r.operacion} ${r.barrio} · Paramento`;
+  if(!window.FICHA_CODIGO)document.title=`${r.operacion} ${r.barrio} · Paramento`;
   $("#ref").textContent=`ref. ${r.codigo.toLowerCase()} · ${r.estado.toLowerCase()}`;
   fotos=r.fotos.map(f=>/^https?:/.test(f)?f:`../fotos/${r.codigo}/${f}`);caps=r.fotos.map((f,k)=>r.leyendas?.[k]||ESPACIOS[k]||"");i=0;
   const ig="https://www.instagram.com/paramentoinmobiliaria.bog/";

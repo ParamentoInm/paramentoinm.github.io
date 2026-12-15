@@ -1,0 +1,58 @@
+name: Vista previa de las fichas
+
+# Genera ficha/PR-xx/ con el título, precio y foto de cada inmueble, para que WhatsApp
+# muestre la vista previa correcta. Corre cada 15 minutos, cuando el bot avisa que guardó
+# un inmueble (repository_dispatch) o a mano desde la pestaña Actions.
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+  repository_dispatch:
+    types: [fichas]
+  push:
+    branches: [main]
+    paths: ["ficha/index.html", "inventario.json", "config.js", "scripts/**", ".github/workflows/fichas.yml"]
+  pull_request:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: fichas-${{ github.event_name == 'pull_request' && github.ref || 'main' }}
+  cancel-in-progress: false
+
+jobs:
+  generar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'pull_request' && github.head_ref || 'main' }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet pillow
+      - name: Generar páginas
+        run: |
+          if [ -f CNAME ]; then SITIO="https://$(tr -d ' \n' < CNAME)/"; else
+            OWNER=$(echo "${GITHUB_REPOSITORY%%/*}" | tr 'A-Z' 'a-z'); SITIO="https://$OWNER.github.io/${GITHUB_REPOSITORY#*/}/"; fi
+          python scripts/generar_fichas.py --sitio "$SITIO"
+      - name: Revisar el resultado (pull request)
+        if: github.event_name == 'pull_request'
+        run: |
+          git status --short
+          for f in ficha/*/index.html; do echo "== $f"; grep -o '<meta property="og:[a-z:]*" content="[^"]*"' "$f"; done
+      - name: Publicar
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add -A ficha
+          if git diff --cached --quiet; then echo "Sin cambios"; exit 0; fi
+          git config user.name "fichas-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Actualizar vista previa de las fichas"
+          git push
+          # Los push hechos con este token no siempre disparan GitHub Pages: se pide la publicación.
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" || true

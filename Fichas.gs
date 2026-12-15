@@ -14,7 +14,7 @@
  * (que es interna). Para notas visibles en la ficha usa la columna "Notas ficha".
  */
 const FICHAS = {
-  url: 'https://anasalas2002-stack.github.io/paramento-fichas/ficha/?',
+  url: 'https://anasalas2002-stack.github.io/paramento-fichas/ficha/',
   // Columnas opcionales que puedes agregar a la hoja Inmuebles:
   descripcion: 'Descripción ficha',   // 1 o 2 párrafos para el cliente
   notasFicha: 'Notas ficha',          // hasta 3 notas, una por línea
@@ -24,7 +24,28 @@ const FICHAS = {
 };
 
 /** Link público de la ficha de un código. El bot lo usa al guardar un inmueble. */
-function linkFicha_(codigo) { return FICHAS.url + codigo; }
+function linkFicha_(codigo) { avisarGitHub_(); return FICHAS.url + codigo + '/'; }
+
+/**
+ * Opcional: pide a GitHub que genere ya la página de la ficha (con su vista previa para WhatsApp).
+ * Sin esto se genera sola en máximo 15 minutos. Para activarlo, en Configuración del proyecto >
+ * Propiedades de la secuencia de comandos agrega GITHUB_TOKEN (token con permiso "Contents: write"
+ * sobre el repo) y GITHUB_REPO (por ejemplo anasalas2002-stack/paramento-fichas).
+ */
+function avisarGitHub_() {
+  const p = PropertiesService.getScriptProperties();
+  const token = p.getProperty('GITHUB_TOKEN'), repo = p.getProperty('GITHUB_REPO');
+  const cache = CacheService.getScriptCache();
+  if (!token || !repo || cache.get('avisoGitHub')) return;
+  cache.put('avisoGitHub', '1', 60);
+  try {
+    UrlFetchApp.fetch('https://api.github.com/repos/' + repo + '/dispatches', {
+      method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+      headers: { Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json' },
+      payload: JSON.stringify({ event_type: 'fichas' }),
+    });
+  } catch (e) { /* la generación cada 15 minutos lo cubre */ }
+}
 
 function doGet() {
   const cache = CacheService.getScriptCache();
