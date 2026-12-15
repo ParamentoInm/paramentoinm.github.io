@@ -2,8 +2,8 @@
 
 Fichas públicas de los inmuebles de Paramento, en GitHub Pages y sin costo.
 
-- Portada: `https://anasalas2002-stack.github.io/paramento-fichas/`
-- Ficha de un inmueble: `https://anasalas2002-stack.github.io/paramento-fichas/ficha/PR-21/`
+- Portada: `https://paramentoinm.github.io/`
+- Ficha de un inmueble: `https://paramentoinm.github.io/ficha/PR-21/`
 
 ## Vista previa en WhatsApp
 

@@ -36,7 +36,9 @@ jobs:
       - name: Generar páginas
         run: |
           if [ -f CNAME ]; then SITIO="https://$(tr -d ' \n' < CNAME)/"; else
-            OWNER=$(echo "${GITHUB_REPOSITORY%%/*}" | tr 'A-Z' 'a-z'); SITIO="https://$OWNER.github.io/${GITHUB_REPOSITORY#*/}/"; fi
+            OWNER=$(echo "${GITHUB_REPOSITORY%%/*}" | tr 'A-Z' 'a-z'); REPO=$(echo "${GITHUB_REPOSITORY#*/}" | tr 'A-Z' 'a-z')
+            # Un repo llamado usuario.github.io se publica en la raíz: https://usuario.github.io/
+            if [ "$REPO" = "$OWNER.github.io" ]; then SITIO="https://$OWNER.github.io/"; else SITIO="https://$OWNER.github.io/$REPO/"; fi; fi
           python scripts/generar_fichas.py --sitio "$SITIO"
       - name: Revisar el resultado (pull request)
         if: github.event_name == 'pull_request'
