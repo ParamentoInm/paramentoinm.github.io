@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Paramento</title>
+<script>
+// Una ficha recién creada tarda unos minutos en tener su página propia (ficha/PR-xx/).
+// Mientras tanto, este 404 la abre con la plantilla general.
+(function(){var m=location.pathname.match(/^(.*\/)ficha\/([A-Za-z0-9-]+)\/?$/);
+if(m)location.replace(m[1]+"ficha/?"+m[2].toUpperCase());})();
+</script>
+<style>body{margin:0;background:#fbf6ef;color:#6d5246;font:18px Georgia,serif;text-align:center;padding:80px 16px}</style>
+</head><body><p>No encontramos esta página.</p><p><a href="/" style="color:#7a2e1e">paramento</a></p></body></html>
