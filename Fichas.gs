@@ -14,7 +14,7 @@
  * (que es interna). Para notas visibles en la ficha usa la columna "Notas ficha".
  */
 const FICHAS = {
-  url: 'https://anasalas2002-stack.github.io/paramento-fichas/ficha/',
+  url: 'https://paramentoinm.github.io/ficha/',
   // Columnas opcionales que puedes agregar a la hoja Inmuebles:
   descripcion: 'Descripción ficha',   // 1 o 2 párrafos para el cliente
   notasFicha: 'Notas ficha',          // hasta 3 notas, una por línea
@@ -30,7 +30,7 @@ function linkFicha_(codigo) { avisarGitHub_(); return FICHAS.url + codigo + '/';
  * Opcional: pide a GitHub que genere ya la página de la ficha (con su vista previa para WhatsApp).
  * Sin esto se genera sola en máximo 15 minutos. Para activarlo, en Configuración del proyecto >
  * Propiedades de la secuencia de comandos agrega GITHUB_TOKEN (token con permiso "Contents: write"
- * sobre el repo) y GITHUB_REPO (por ejemplo anasalas2002-stack/paramento-fichas).
+ * sobre el repo) y GITHUB_REPO (por ejemplo ParamentoInm/paramentoinm.github.io).
  */
 function avisarGitHub_() {
   const p = PropertiesService.getScriptProperties();
