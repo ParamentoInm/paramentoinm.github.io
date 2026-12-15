@@ -72,9 +72,9 @@ def textos(r):
     partes = []
     if precio:
         partes.append(cop(precio * 1e6) + ("" if venta else " al mes"))
-    for campo, palabra in (("habitaciones", "alcobas"), ("banos", "baños"), ("parqueaderos", "parqueaderos")):
+    for campo, una, varias in (("habitaciones", "alcoba", "alcobas"), ("banos", "baño", "baños"), ("parqueaderos", "parqueadero", "parqueaderos")):
         if r.get(campo):
-            partes.append(f"{r[campo]:g} {palabra}")
+            partes.append(f"{r[campo]:g} {una if r[campo] == 1 else varias}")
     descripcion = " · ".join(partes)
     descripcion = (descripcion + ". " if descripcion else "") + "Paramento Real Estate Advisory, Bogotá."
     return titulo, descripcion
